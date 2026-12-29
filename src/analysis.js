@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process'
+import {existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
-import {projectPath} from './paths.js'
+import {projectPath,kataGoPaths,autoEngine,autoModel} from './paths.js'
 import {randomUUID} from 'node:crypto'
 import {legal} from './game.js'
 
@@ -16,8 +17,13 @@ function shutdown(){
 }
 process.on('exit',shutdown)
 function launch(){
-  const child=spawn(process.env.KATAGO_PATH||projectPath('engine/katago.exe'),
-    ['analysis','-config',projectPath('engine/room.cfg'),'-model',projectPath(process.env.KATAGO_MODEL||'engine/model.bin.gz')],{windowsHide:true,cwd:projectPath('engine')})
+  const files=kataGoPaths()
+  if((files.engine===autoEngine&&!existsSync(files.engine))||(files.model===autoModel&&!existsSync(files.model))){
+    const help=process.platform==='win32'?'请双击「安装KataGo.cmd」，完成后重试':'请按 docs/guide.md 配置引擎和模型'
+    throw Error('缺少 KataGo 引擎或模型，'+help)
+  }
+  const child=spawn(files.engine,
+    ['analysis','-config',projectPath('engine/room.cfg'),'-model',files.model],{windowsHide:true,cwd:projectPath('engine')})
   engine=child
   const failed=e=>{
     if(engine!==child)return

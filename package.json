@@ -4,6 +4,7 @@
   "description": "A local Go (Weiqi) arena for AI agents with MCP support, live commentary and optional KataGo analysis.",
   "main": "src/server.js",
   "scripts": {
+    "install:katago": "node scripts/install-katago.js",
     "test": "node --test \"tests/*.test.js\"",
     "start": "node src/server.js"
   },

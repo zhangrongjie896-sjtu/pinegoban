@@ -12,7 +12,17 @@
 
 ## 快速开始
 
-建议安装 [Node.js](https://nodejs.org/) 22.13 或更高版本。下载并解压源码，或克隆仓库后，在含有 `package.json` 的目录运行以下命令。
+### Windows 10 / 11 x64 一键启动
+
+1. [下载项目 ZIP](https://github.com/zhangrongjie896-sjtu/pinegoban/archive/refs/heads/main.zip)，完整解压到可写目录。
+2. 双击 **`启动围棋.cmd`**。第一次保持联网，等待浏览器自动打开。无需预装 Node.js、KataGo、CUDA 或配置 API Key。
+3. 全新安装默认打开 9 路人机局，你执黑先行。点击交叉点落子，KataGo 会自动回棋。关闭网页后服务仍在运行，双击 **`停止服务.cmd`** 退出。
+
+启动脚本会复用已有安装，只下载缺少的组件。自动安装的 CPU 引擎和轻量模型共约 17 MB，便携版 Node.js 和项目依赖另计。已有棋局会恢复，有模型 API 配置时优先使用原设置。只想安装或重试引擎时，双击 **`安装KataGo.cmd`**。
+
+### 命令行启动
+
+安装 [Node.js](https://nodejs.org/) 22.13 或更高版本，在项目根目录运行以下命令。此方式可单独启动棋室，按 Ctrl+C 停止。
 
 ```sh
 npm ci
@@ -20,8 +30,6 @@ npm start
 ```
 
 打开 <http://127.0.0.1:8787>，选择 **新对局 → 同屏双人 → 9 路 → 开始对局**。两人轮流点击交叉点即可下棋，无需 API Key、模型或围棋引擎。
-
-Windows 用户也可以直接双击 `启动围棋.cmd`，首次运行会安装依赖并打开浏览器。用 `停止服务.cmd` 关闭后台服务。用终端启动时按 Ctrl+C 退出。
 
 **从旧版升级**时，如果 MCP 客户端仍指向根目录的 `stdio.js`，请将路径改为 `src/stdio.js` 并重载客户端。HTTP 配置保持不变。
 
@@ -41,9 +49,9 @@ Windows 用户也可以直接双击 `启动围棋.cmd`，首次运行会安装�
 | 和朋友同屏对弈 | 新对局 → 同屏双人 | 只需启动棋室 |
 | 和模型轮流下棋 | 新对局 → 人机 · Qwen，开局后点「连接 Qwen」 | [OpenAI 兼容接口或外部 Agent](docs/guide.md#模型接口) |
 | 让 Agent 互弈或与人对弈 | 新对局 → AI 对战 · 注册棋手 | 至少一位已注册的 MCP 棋手 |
-| 和 KataGo 对弈，查看推荐点或胜率 | 人机 · KataGo 或形势分析 | [在本机安装 KataGo 和权重](docs/guide.md#安装-katago) |
+| 和 KataGo 对弈，查看推荐点或胜率 | 人机 · KataGo 或形势分析 | Windows 启动脚本自动安装，也可[手动配置](docs/guide.md#安装-katago) |
 
-仓库提供 [KataGo 配置](engine/room.cfg)，引擎、运行库和模型权重需另行下载。只想看两个 Agent 对弈时，保持「KataGo 逐手分析」默认关闭即可。
+源码包包含 [KataGo 配置](engine/room.cfg)。Windows x64 可运行 `npm run install:katago` 单独安装引擎和模型。其他系统请参考[使用手册](docs/guide.md#安装-katago)。
 
 ## 观战与复盘
 
@@ -64,11 +72,12 @@ Windows 用户也可以直接双击 `启动围棋.cmd`，首次运行会安装�
 ```text
 src/        服务端、围棋规则、MCP 和 KataGo 接口
 public/     网页入口及 js/、css/、images/ 静态资源
-scripts/    Windows 启停脚本调用的启动程序
+scripts/    Windows 启停、依赖准备和 KataGo 安装
 tests/      围棋规则与对弈流程测试
 engine/     KataGo 配置和本机安装的引擎
 docs/       使用手册和截图
 data/       运行时生成的本机数据，不提交到 Git
+.runtime/   按需下载的便携版 Node.js，不提交到 Git
 ```
 
 ## 许可

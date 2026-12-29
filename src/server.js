@@ -15,11 +15,12 @@ const gameFile=join(dataDir,'game.json'),stdioScript=projectPath('src/stdio.js')
 if(!existsSync(tokenFile))writeFileSync(tokenFile,randomBytes(32).toString('hex'),{mode:0o600})
 const token=readFileSync(tokenFile,'utf8').trim()
 if(token.length<24)throw Error('Invalid token')
-let game=existsSync(gameFile)?arena.read(gameFile):start()
-game.mode??='qwen'
-game.difficulty??='normal'
 let config={url:process.env.QWEN_URL||'',model:process.env.QWEN_MODEL||'',key:process.env.QWEN_KEY||''}
 let auto=!!(config.url&&config.model),task=null,error='',lastSeen=0
+const firstMode=!auto&&process.env.PINEGOBAN_KATAGO_READY==='1'?'katago':'qwen'
+let game=existsSync(gameFile)?arena.read(gameFile):start(9,1,firstMode)
+game.mode??='qwen'
+game.difficulty??='normal'
 function stop(){
   task?.abort()
   task=null

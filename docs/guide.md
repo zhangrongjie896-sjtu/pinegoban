@@ -4,9 +4,11 @@
 
 ## 启动与停止
 
-建议使用 Node.js 22.13 或更高版本。在项目根目录运行 `npm ci` 安装依赖，再运行 `npm start`，用浏览器打开 <http://127.0.0.1:8787>。在终端按 Ctrl+C 停止服务。
+**Windows 10 / 11 x64** 用户完整解压项目后，双击「启动围棋.cmd」。首次运行请保持联网。启动器会检查 Node.js 和 npm，缺少合适版本时将 [Node.js 24.18.0 便携版](https://nodejs.org/dist/v24.18.0/) 解压到 `.runtime/`，随后安装项目依赖、准备 KataGo 并打开浏览器。无需管理员权限，无需修改系统 PATH。
 
-Windows 也可双击「启动围棋.cmd」，首次运行会自动安装依赖。关闭网页后后台服务仍在运行，双击「停止服务.cmd」退出。更新版本前先停掉旧服务。
+没有存档或模型接口配置时，启动器在 KataGo 准备成功后默认打开 9 路人机局，你执黑。关闭网页后服务仍在运行，双击「停止服务.cmd」退出。更新版本前先停掉旧服务。自动安装的内容保存在项目目录，移动项目时请保留这些文件夹。
+
+**命令行启动**建议使用 Node.js 22.13 或更高版本。在项目根目录运行 `npm ci` 安装依赖，再运行 `npm start`，用浏览器打开 <http://127.0.0.1:8787>。此入口不会主动下载 KataGo。在终端按 Ctrl+C 停止服务。
 
 若旧版 MCP 客户端配置中的 `args` 仍指向项目根目录的 `stdio.js`，请把脚本路径改为项目中的 `src/stdio.js`。也可以在重启棋室后，从「棋手管理 → MCP 配置」或「连接 Qwen」重新复制对应配置，替换旧条目并重载客户端。无需重置凭据，Streamable HTTP 配置不受影响。
 
@@ -86,6 +88,17 @@ Windows 也可双击「启动围棋.cmd」，首次运行会自动安装依赖�
 ## 安装 KataGo
 
 同屏双人、MCP 棋手互弈和 API 自动回棋均可独立运行。与 KataGo 对弈或使用形势分析时，才需要本机引擎和权重。
+
+### Windows 自动安装
+
+双击「启动围棋.cmd」会自动检查引擎。若只想安装或重试 KataGo，双击「安装KataGo.cmd」。已安装 Node.js 和 npm 的用户也可以运行 `npm run install:katago`。
+
+- 脚本优先使用环境变量或 `.env` 指定的引擎和模型，其次使用手动放在 `engine/` 的文件，最后才使用 `engine/auto/` 中的自动安装版本。自定义路径有误时，脚本会提示检查，不会覆盖手动安装的文件。
+- 默认使用 [KataGo v1.19.0](https://github.com/lightvector/KataGo/releases/tag/v1.19.0) 的 Windows x64 CPU 版和[官方归档的 10 层轻量模型](https://katagoarchive.org/g170/neuralnets/index.html) `g170e-b10c128-s1141046784-d204142634`。两项下载合计约 17 MB。脚本会校验 SHA-256，先用 AVX2 版本分析 9 路测试局面。测试失败时会尝试通用 Eigen 版本。
+- 自动安装的引擎位于 `engine/auto/bin/katago.exe`，模型位于 `engine/auto/model.bin.gz`。正常安装后可离线复用。需使用 GPU 或更大的网络时，可以按下文另行配置。
+- 如果引擎下载失败，棋室仍可用于同屏对弈或连接其他模型。确认能访问 GitHub 和 `katagoarchive.org` 后重新双击「安装KataGo.cmd」，再选择「新对局 → 人机 · KataGo」。若 Node.js 或 npm 依赖下载失败，请检查 `nodejs.org` 和 `registry.npmjs.org` 的连接，重新双击「启动围棋.cmd」。
+
+### 其他系统及手动安装
 
 1. 从 [KataGo Releases](https://github.com/lightvector/KataGo/releases) 下载适合系统和硬件的引擎，解压并保留随附的运行库。
 2. 在 [KataGo 网络列表](https://katagotraining.org/networks/) 中选择与引擎兼容的 **Network File**。保留 `.bin.gz` 压缩格式。可参考 [v1.19.0](https://github.com/lightvector/KataGo/releases/tag/v1.19.0) 与 `kata1-b18c384nbt-s9996604416-d4316597426` 这一组合。

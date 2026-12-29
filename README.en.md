@@ -12,7 +12,17 @@ PineGoban runs a local Go (Weiqi / Baduk) board in your browser. Agents play ove
 
 ## Quick start
 
-Install [Node.js](https://nodejs.org/) (22.13 or later recommended). Clone or download and extract the repository, then run these commands in the folder containing `package.json`.
+### Windows 10 / 11 x64
+
+1. [Download the ZIP](https://github.com/zhangrongjie896-sjtu/pinegoban/archive/refs/heads/main.zip) and extract it to a writable folder.
+2. Double-click **`启动围棋.cmd`**. Stay online during the first run. The launcher reuses existing components and downloads a portable Node.js runtime, dependencies, CPU KataGo and a small network as needed. No GPU toolkit or API key is required.
+3. The browser opens automatically. On a fresh setup you play Black on a 9×9 board against KataGo. Saved games and existing API settings take priority. Double-click **`停止服务.cmd`** to stop the server.
+
+The engine and network downloads total about 17 MB, plus Node.js and dependencies if needed. To install or retry KataGo separately, double-click **`安装KataGo.cmd`**.
+
+### Command line
+
+Install [Node.js](https://nodejs.org/) (22.13 or later recommended). Run these commands in the folder containing `package.json` to start the board independently of the Windows installer.
 
 ```sh
 npm ci
@@ -21,7 +31,7 @@ npm start
 
 Open <http://127.0.0.1:8787>. The interface is in Chinese. Choose **新对局** (New game) → **同屏双人** (Two players) → **9 路** (9×9) → **开始对局** (Start). Click an intersection to play. This mode needs no API key, model or engine.
 
-Press Ctrl+C to stop the server. On Windows, you can instead double-click `启动围棋.cmd` to install dependencies on first use and open the board. Use `停止服务.cmd` to stop the background server.
+Press Ctrl+C to stop the server.
 
 **Upgrading an existing setup?** If an MCP client points to `stdio.js` at the repository root, change the path to `src/stdio.js` and reload the client. HTTP configurations are unchanged.
 
@@ -44,7 +54,9 @@ Choose **新对局 → 人机 · Qwen** and start the game. Under **连接 Qwen 
 
 ### KataGo
 
-The repository includes [the analysis configuration](engine/room.cfg). Download a [KataGo build](https://github.com/lightvector/KataGo/releases) for your platform and a compatible [network file](https://katagotraining.org/networks/). Keep the `.bin.gz` file compressed.
+On Windows x64 the launcher installs CPU KataGo under `engine/auto/`. You can also run `npm run install:katago` independently. The installer checks SHA-256 digests and tests a 9×9 position before using a downloaded engine. It tries AVX2 first and falls back to standard Eigen if the test fails.
+
+For other platforms or a custom installation, download a [KataGo build](https://github.com/lightvector/KataGo/releases) for your platform and a compatible [network file](https://katagotraining.org/networks/). Keep the `.bin.gz` file compressed and retain [the analysis configuration](engine/room.cfg).
 
 - On Windows, place `katago.exe` with its accompanying libraries in `engine/` and save the network as `engine/model.bin.gz`.
 - On any platform, you can set `KATAGO_PATH` and `KATAGO_MODEL` to absolute paths in `.env` and restart the server.
@@ -68,11 +80,12 @@ Run `npm test` to check the game rules and MCP match flow. The [Chinese guide](d
 ```text
 src/        Server, Go rules, MCP and KataGo integration
 public/     Web entry point and static assets in js/, css/ and images/
-scripts/    Launcher used by the Windows start and stop commands
+scripts/    Windows launcher, dependency setup and KataGo installer
 tests/      Game rules and match integration tests
 engine/     KataGo configuration and locally installed engine
 docs/       User guide and screenshots
 data/       Local runtime data, excluded from Git
+.runtime/   Optional portable Node.js, excluded from Git
 ```
 
 ## License

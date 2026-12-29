@@ -1,11 +1,7 @@
 @echo off
-cd /d "%~dp0"
-if not exist node_modules\express\package.json (
-  call npm.cmd ci --no-audit --no-fund
-  if errorlevel 1 goto fail
+cd /d "%~dp0" || exit /b 1
+call scripts\windows.cmd start
+if errorlevel 1 (
+  pause
+  exit /b 1
 )
-node scripts\launch.js
-if errorlevel 1 goto fail
-exit /b
-:fail
-pause
