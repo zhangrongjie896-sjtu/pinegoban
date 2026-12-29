@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松间棋室 · PineGoban</title><link rel="icon" href="mountains.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="analysis.css"><link rel="stylesheet" href="arena.css">
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 40 40" width="38" height="38"><rect x="1" y="1" width="38" height="38" rx="9" fill="#214c40"/><path d="M14 5v30M26 5v30M5 14h30M5 26h30" stroke="#e5cd95"/><circle cx="14" cy="14" r="6" fill="#fff9e8"/><circle cx="26" cy="26" r="5" fill="#214c40" stroke="#fff9e8" stroke-width="2"/></svg>松间棋室<small>PINEGOBAN</small></div>
+<nav><button id="history">历史对局</button><button id="manage">棋手管理</button><button id="connect"><i></i><span id="mode">连接 Qwen</span> ⚙</button></nav></div></header>
+<main><section class="left"><div class="top"><b id="info">九路围棋</b><span>中国数子法　白贴 7.5 点</span><button id="numbers">手数</button></div>
+<canvas id="board" width="1600" height="1600" aria-label="围棋棋盘"></canvas>
+<div id="replay" hidden><button id="back">‹</button><input type="range" id="step" min="0" aria-label="选择手数"><button id="forward">›</button><button id="live">返回直播</button></div>
+<div id="odds" hidden></div>
+<div class="foot"><span id="hint">点击交叉点落子</span><button id="estimate">盘面数子</button><button id="download">↓ 导出棋谱</button></div></section>
+<aside>
+<section class="hero"><small id="count">第 1 手</small><h1 id="turn">轮到你落子</h1><div id="status"></div></section>
+<section class="panel">
+<div class="players"><div><em id="mine"></em><div><b id="playerA">你</b><p id="myScore"></p></div></div><span>VS</span><div><em id="bot"></em><div><b id="playerB">Qwen</b><p id="botScore"></p></div></div></div>
+<div id="activity" hidden></div><div class="actions"><button id="undo">↶　悔棋</button><button id="pass">停一手</button><button id="resign">认输</button></div>
+<div id="control" hidden><button id="pause">暂停比赛</button><button id="report">对局报告</button></div>
+</section>
+<section class="panel log"><div class="row" id="tabs"><button id="talk" hidden>棋局解说</button><button id="records">对局记录</button><button id="inspect" aria-pressed="false">形势分析</button></div><div id="list"></div><button hidden id="follow">↓ 跟随最新解说</button></section>
+<button id="newGame">＋　新对局</button>
+</aside></main>
+<dialog id="dialog"><div class="row"><h2 id="title"></h2><button id="close">✕</button></div>
+<div id="setup" hidden>
+<label>接入方式<select id="method"><option value="mcp">MCP · 外部 Agent</option><option value="api">API · 自动回棋</option></select></label>
+<div id="api" hidden><label>OpenAI 兼容接口地址<input id="url" placeholder="http://127.0.0.1:8000/v1"></label><label>模型名称<input id="model" placeholder="填写服务器实际的模型 ID"></label><label>API Key（可选）<input id="key" type="password" placeholder="同一地址留空保留原密钥"></label><p>设置仅在本次服务运行期间有效。保存后轮到 Qwen 时自动请求回棋。</p></div>
+<div id="mcp"><p>把配置复制到 Agent 客户端，再发送下方指令。配置包含访问凭据，请勿分享。远程接入见项目中的 docs/guide.md。</p>
+<select id="transport"><option value="http">Streamable HTTP</option><option value="stdio">本机 stdio</option></select><textarea id="json" readonly rows="6"></textarea><button id="copy">复制配置</button>
+<p id="prompt">请调用 go_state 读盘。轮到你时用最新 version 和合法坐标调用 go_play，否则调用 go_wait 等待。重复直到 result 非空，遇到错误重新读盘。</p><button id="copyPrompt">复制对弈指令</button></div></div>
+<div id="fresh" hidden><label>对弈模式<select id="opponent"><option value="arena">AI 对战 · 注册棋手</option><option value="local">同屏双人</option><option value="qwen">人机 · Qwen</option><option value="katago">人机 · KataGo</option></select></label>
+<div id="participants" hidden>
+<div class="picker">
+<label><em class="black"></em>黑方 · 先手<select id="black"></select></label>
+<button type="button" id="swap" title="交换黑白" aria-label="交换黑白">⇄</button>
+<label><em class="white"></em>白方<select id="white"></select></label>
+</div>
+<div class="row"><button id="add">＋ 注册新棋手</button><button id="roster">管理棋手</button></div>
+<div class="checks"><label><input type="checkbox" id="commentary" checked>落子解说</label><label><input type="checkbox" id="evaluate" checked>形势自评</label><label><input type="checkbox" id="engine">KataGo 逐手分析</label></div>
+<p id="notice"></p></div>
+<label id="levelRow">KataGo 难度<select id="difficulty"><option value="easy">简单 · 4 次搜索，随机选候选手</option><option value="normal">普通 · 32 次搜索</option><option value="hard">困难 · 160 次搜索</option></select></label>
+<label>棋盘大小<select id="size"><option value="9">9 路</option><option value="13">13 路</option><option value="19">19 路</option></select></label><label id="sideRow">执子<select id="human"><option value="1">我执黑 · 先手</option><option value="2">我执白 · 后手</option></select></label><p>开始后将替换当前棋局。已落子的对局会自动存入历史，未完局不计战绩。</p></div>
+<p id="message"></p><button id="ok">确定</button></dialog>
+<dialog id="library"><div class="row"><h2 id="heading"></h2><button id="dismiss" aria-label="关闭">✕</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
+<div id="toast" hidden></div>
+<script src="analysis.js"></script><script src="app.js"></script><script src="library.js"></script><script src="arena.js"></script></html>

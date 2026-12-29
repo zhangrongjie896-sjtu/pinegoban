@@ -1,0 +1,17 @@
+node_modules/
+/dist/
+data/
+.env
+.env.*
+!.env.example
+*.log
+
+# Local MCP client configurations can contain player tokens.
+.mcp.json
+mcp_config.json
+.codex/config.toml
+.vscode/mcp.json
+
+# KataGo binaries, weights and tuning data are installed locally.
+/engine/*
+!/engine/room.cfg
