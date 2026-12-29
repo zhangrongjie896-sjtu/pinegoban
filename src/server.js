@@ -5,14 +5,13 @@ import * as arena from './arena.js'
 import {join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
-import {fileURLToPath} from 'node:url'
+import {projectPath,envFile,dataDir,tokenFile} from './paths.js'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {createMcp} from './mcp.js'
 import {start,play,undo,describe,score} from './game.js'
-process.chdir(fileURLToPath(new URL('.',import.meta.url)))
-if(!process.env.GO_DATA_DIR&&existsSync('.env'))process.loadEnvFile('.env')
+if(!process.env.GO_DATA_DIR&&existsSync(envFile))process.loadEnvFile(envFile)
 let port=Number(process.env.PORT||8787),base
-const tokenFile=join(arena.dir,'token'),gameFile=join(arena.dir,'game.json')
+const gameFile=join(dataDir,'game.json'),stdioScript=projectPath('src/stdio.js')
 if(!existsSync(tokenFile))writeFileSync(tokenFile,randomBytes(32).toString('hex'),{mode:0o600})
 const token=readFileSync(tokenFile,'utf8').trim()
 if(token.length<24)throw Error('Invalid token')
@@ -163,7 +162,7 @@ app.get('/players',(req,res)=>res.json(arena.roster()))
 app.post('/players',(req,res)=>res.json(arena.manage(req.body,game)))
 app.post('/connection',(req,res)=>{
   const p=arena.findPlayer(req.body.id)
-  res.json({token:p.token,url:base,command:process.execPath,script:fileURLToPath(new URL('stdio.js',import.meta.url))})
+  res.json({token:p.token,url:base,command:process.execPath,script:stdioScript})
 })
 app.get('/history',(req,res)=>res.json(arena.games(game)))
 app.get('/history/:id',(req,res)=>res.json(arena.publicGame(arena.stored(req.params.id,game))))
@@ -182,7 +181,7 @@ app.post('/analysis',async(req,res)=>{
 })
 app.get('/settings',(req,res)=>res.json({model:config.model,url:config.url,auto,
   http:{mcpServers:{go:{type:'streamable-http',url:base+'/mcp',headers:{Authorization:'Bearer '+token}}}},
-  stdio:{mcpServers:{go:{command:process.execPath,args:[fileURLToPath(new URL('stdio.js',import.meta.url))],env:{GO_URL:base}}}}}))
+  stdio:{mcpServers:{go:{command:process.execPath,args:[stdioScript],env:{GO_URL:base}}}}}))
 app.post('/action',(req,res)=>{
   const {op,version,move,size,human,url,model,key}=req.body
   if(version!==game.version)throw Error('棋局已更新')
@@ -210,7 +209,7 @@ app.post('/action',(req,res)=>{
   }else throw Error('未知操作')
   res.json(state())
 })
-app.use(express.static('public'))
+app.use(express.static(projectPath('public')))
 app.use((e,req,res,next)=>{if(!res.headersSent)res.status(400).json({error:e.message})})
 app.post('/shutdown',(req,res)=>{
   if(req.headers.authorization!=='Bearer '+token)return res.sendStatus(403)

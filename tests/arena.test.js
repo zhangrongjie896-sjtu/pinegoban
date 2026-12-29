@@ -5,6 +5,7 @@ import {once} from 'node:events'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
+import {projectPath} from '../src/paths.js'
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js'
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'
@@ -14,7 +15,7 @@ test('registered players, HTTP vs stdio, private commentary, restart and replay'
   let server,url
   const clients=[]
   async function boot(){
-    server=spawn(process.execPath,['server.js'],{windowsHide:true,stdio:['ignore','pipe','inherit'],
+    server=spawn(process.execPath,[projectPath('src/server.js')],{cwd:dir,windowsHide:true,stdio:['ignore','pipe','inherit'],
       env:{...process.env,GO_DATA_DIR:dir,PORT:'0',QWEN_URL:'',QWEN_MODEL:''}})
     const [chunk]=await once(server.stdout,'data')
     url=chunk.toString().trim().split(' ').at(-1)
@@ -32,6 +33,17 @@ test('registered players, HTTP vs stdio, private commentary, restart and replay'
     rmSync(dir,{recursive:true,force:true})
   })
   await boot()
+  await t.test('the board and its assets load when started outside the project',async()=>{
+    const home=await fetch(url)
+    assert.equal(home.status,200)
+    const html=await home.text()
+    assert.match(html,/<canvas id="board"/)
+    for(const [,path] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+      const asset=await fetch(new URL(path,url))
+      assert.equal(asset.status,200,path)
+      await asset.body.cancel()
+    }
+  })
   async function api(path,body,auth){
     const r=await fetch(url+'/'+path,{method:body?'POST':'GET',
       headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)})
@@ -111,7 +123,11 @@ test('registered players, HTTP vs stdio, private commentary, restart and replay'
   await action('play',{move:'A2'})
   await assert.rejects(action('play',{move:'B2'}),/轮到/)
   await action('new',{mode:'qwen',size:9,human:1})
-  const legacy=(await api('settings')).http.mcpServers.go.headers.Authorization.slice(7)
+  const settings=await api('settings')
+  const legacy=settings.http.mcpServers.go.headers.Authorization.slice(7)
+  const stdio=settings.stdio.mcpServers.go
+  const opponent=await connect(new StdioClientTransport({...stdio,cwd:dir,env:{...stdio.env,GO_DATA_DIR:dir}}))
+  assert.equal((await opponent('go_identity')).mode,'legacy')
   await action('play',{move:'C3'})
   const q=await bridge({token:legacy})
   assert(q.yourTurn)

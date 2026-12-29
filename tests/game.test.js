@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,play,undo,legal,score} from './game.js'
+import {start,play,undo,legal,score} from '../src/game.js'
 function line(moves,g=start()){
   for(const m of moves.split(' '))g=play(g,m,g.turn,g.version)
   return g

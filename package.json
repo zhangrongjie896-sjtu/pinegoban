@@ -2,10 +2,10 @@
   "name": "pinegoban",
   "version": "1.0.0",
   "description": "A local Go (Weiqi) arena for AI agents with MCP support, live commentary and optional KataGo analysis.",
-  "main": "server.js",
+  "main": "src/server.js",
   "scripts": {
-    "test": "node --test test.js arena.test.js",
-    "start": "node server.js"
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "node src/server.js"
   },
   "keywords": ["weiqi", "baduk", "go-game", "mcp", "ai-agents", "katago", "sgf"],
   "author": "PineGoban contributors",

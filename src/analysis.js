@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
-import {resolve} from 'node:path'
+import {projectPath} from './paths.js'
 import {randomUUID} from 'node:crypto'
 import {legal} from './game.js'
 
@@ -16,8 +16,8 @@ function shutdown(){
 }
 process.on('exit',shutdown)
 function launch(){
-  const child=spawn(process.env.KATAGO_PATH||resolve('engine/katago.exe'),
-    ['analysis','-config',resolve('engine/room.cfg'),'-model',resolve(process.env.KATAGO_MODEL||'engine/model.bin.gz')],{windowsHide:true,cwd:resolve('engine')})
+  const child=spawn(process.env.KATAGO_PATH||projectPath('engine/katago.exe'),
+    ['analysis','-config',projectPath('engine/room.cfg'),'-model',projectPath(process.env.KATAGO_MODEL||'engine/model.bin.gz')],{windowsHide:true,cwd:projectPath('engine')})
   engine=child
   const failed=e=>{
     if(engine!==child)return

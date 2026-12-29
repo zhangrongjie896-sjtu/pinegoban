@@ -1,18 +1,17 @@
 import {randomBytes,randomUUID} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {fileURLToPath} from 'node:url'
+import {dataDir} from './paths.js'
 import {start,play,describe,score} from './game.js'
 
-export const dir=process.env.GO_DATA_DIR||fileURLToPath(new URL('data/',import.meta.url))
-const history=join(dir,'history')
+const history=join(dataDir,'history')
 mkdirSync(history,{recursive:true})
 export const read=file=>JSON.parse(readFileSync(file,'utf8'))
 export function write(file,data){
   writeFileSync(file+'.tmp',JSON.stringify(data),{mode:0o600})
   renameSync(file+'.tmp',file)
 }
-const file=join(dir,'players.json')
+const file=join(dataDir,'players.json')
 let people=existsSync(file)?read(file):[]
 const seen=new Map()
 const secret=()=>randomBytes(32).toString('hex')

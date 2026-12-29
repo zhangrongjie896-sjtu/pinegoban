@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>松间棋室 · PineGoban</title><link rel="icon" href="mountains.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="analysis.css"><link rel="stylesheet" href="arena.css">
+<title>松间棋室 · PineGoban</title>
+<link rel="icon" href="images/mountains.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/analysis.css">
+<link rel="stylesheet" href="css/arena.css">
 <header><div class="bar"><div class="brand"><svg viewBox="0 0 40 40" width="38" height="38"><rect x="1" y="1" width="38" height="38" rx="9" fill="#214c40"/><path d="M14 5v30M26 5v30M5 14h30M5 26h30" stroke="#e5cd95"/><circle cx="14" cy="14" r="6" fill="#fff9e8"/><circle cx="26" cy="26" r="5" fill="#214c40" stroke="#fff9e8" stroke-width="2"/></svg>松间棋室<small>PINEGOBAN</small></div>
 <nav><button id="history">历史对局</button><button id="manage">棋手管理</button><button id="connect"><i></i><span id="mode">连接 Qwen</span> ⚙</button></nav></div></header>
 <main><section class="left"><div class="top"><b id="info">九路围棋</b><span>中国数子法　白贴 7.5 点</span><button id="numbers">手数</button></div>
@@ -41,4 +45,7 @@
 <p id="message"></p><button id="ok">确定</button></dialog>
 <dialog id="library"><div class="row"><h2 id="heading"></h2><button id="dismiss" aria-label="关闭">✕</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
 <div id="toast" hidden></div>
-<script src="analysis.js"></script><script src="app.js"></script><script src="library.js"></script><script src="arena.js"></script></html>
+<script src="js/analysis.js"></script>
+<script src="js/app.js"></script>
+<script src="js/library.js"></script>
+<script src="js/arena.js"></script></html>

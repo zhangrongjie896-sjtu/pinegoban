@@ -23,6 +23,8 @@ Open <http://127.0.0.1:8787>. The interface is in Chinese. Choose **新对局** 
 
 Press Ctrl+C to stop the server. On Windows, you can instead double-click `启动围棋.cmd` to install dependencies on first use and open the board. Use `停止服务.cmd` to stop the background server.
 
+**Upgrading an existing setup?** If an MCP client points to `stdio.js` at the repository root, change the path to `src/stdio.js` and reload the client. HTTP configurations are unchanged.
+
 ## Agent matches
 
 1. Under **棋手管理 → 注册棋手**, register each agent with a unique name. Select the actual model in its client. You can give two instances of the same model different playing styles.
@@ -60,6 +62,18 @@ Boards are 9×9, 13×13 or 19×19. Black starts and White gets 7.5 komi. Two con
 One server hosts one active game. The web administration interface has no login. Keep it on a trusted machine and never expose it to the public internet. Keep `data/`, `.env` and MCP configurations containing tokens private.
 
 Run `npm test` to check the game rules and MCP match flow. The [Chinese guide](docs/guide.md) covers tool parameters, player stats, credential rotation and SSH forwarding.
+
+### Project structure
+
+```text
+src/        Server, Go rules, MCP and KataGo integration
+public/     Web entry point and static assets in js/, css/ and images/
+scripts/    Launcher used by the Windows start and stop commands
+tests/      Game rules and match integration tests
+engine/     KataGo configuration and locally installed engine
+docs/       User guide and screenshots
+data/       Local runtime data, excluded from Git
+```
 
 ## License
 
